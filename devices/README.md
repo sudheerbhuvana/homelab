@@ -1,39 +1,35 @@
 # Devices
 
-Hardware, cloud VMs, networking gear, and power setup used in my homelab.
+Here's everything running in my homelab—local nodes, cloud VMs, networking gear, and how it's all wired and powered.
 
-## Compute & Cloud
+![Homelab Network & Power Diagram](../assets/homelab.svg)
 
-| Device | OS | CPU | RAM | Storage | Network | Role |
-|---|---|---|---|---|---|---|
-| **Local Nodes** | | | | | | |
-| [Ryzen Node (PVE)](#ryzen-node-pve) | Proxmox VE | Ryzen 3 3200G (Vega 8) | 24 GB DDR4 3200MHz (`1x16 + 1x8`) | 128 GB SSD + 1 TB SanDisk Portable SSD | 2x 1GbE | Hypervisor (LXC containers & VMs) |
-| [HP T530](https://www.hp.com/us-en/shop/pdp/hp-t530-thin-client-p-7fq52ut-aba-1) (ZIMA-OS) | ZimaOS | AMD GX-215JJ (2C, 1.5–2.0 GHz) | 4 GB DDR4 | 240 GB SSD + 1 TB HDD | 1GbE | NAS, small apps & media (Servarr stack) |
-| [Dell Wyse 3040](https://www.dell.com/en-in/shop/wyse-endpoints-and-software/wyse-3040-thin-client/spd/wyse-3040-thin-client) (WYSE-P) | Debian Minimal | Intel Atom x5-Z8350 (4C, 1.44–1.92 GHz) | 2 GB DDR3L | 8 GB eMMC | 1GbE | Network-wide reverse proxy (NPM), primary DNS (Pi-hole 1), Cloudflared |
-| [Dell Wyse 3040](https://www.dell.com/en-in/shop/wyse-endpoints-and-software/wyse-3040-thin-client/spd/wyse-3040-thin-client) (WYSE-S) | Debian Minimal | Intel Atom x5-Z8350 (4C, 1.44–1.92 GHz) | 2 GB DDR3L | 8 GB eMMC | 1GbE | Secondary DNS (Pi-hole 2), Cloudflared (main use TBD) |
-| **Cloud (Oracle Free Tier)** | | | | | | |
-| [Oracle Cloud](https://www.oracle.com/in/cloud/free/) (CLOUD-NANO) | Ubuntu 24.04 Minimal | 1/8 OCPU (AMD EPYC 7551) | 1 GB | 50 GB | 50 Mbps | Always-on monitoring & management (Glance, Arcane, Pi-hole 3) |
-| [Oracle Cloud](https://www.oracle.com/in/cloud/free/) (oci-amd-1) | Ubuntu 24.04 Minimal | 1/8 OCPU (AMD EPYC 7551) | 1 GB | 100 GB | 50 Mbps | WireGuard tunnel (`wg-easy`) for Servarr / torrent traffic |
-| [Oracle Cloud](https://www.oracle.com/in/cloud/free/) (oci-amd-2) | Ubuntu 24.04 Minimal | 1/8 OCPU (AMD EPYC 7551) | 1 GB | 100 GB | 50 Mbps | Cron jobs & temp backups (planned) |
+| Device | OS / Type | Specs | Connected To | Power | Role |
+|---|---|---|---|---|---|
+| **Local Nodes** | | | | | |
+| [Ryzen Node (PVE)](#ryzen-node-pve) | Proxmox VE | Ryzen 3 3200G, 24 GB DDR4, 128 GB + 1 TB SSD | TL-ES208 (Ports 6 & 7) | APC UPS | Main server (LXCs & VMs) |
+| [HP T530](https://www.hp.com/us-en/shop/pdp/hp-t530-thin-client-p-7fq52ut-aba-1) (`ZIMA-OS`) | ZimaOS | AMD GX-215JJ, 4 GB DDR4, 240 GB SSD + 1 TB HDD | TL-SG105E (Port 2) | UPS power strip | NAS, small apps & media |
+| [Dell Wyse 3040](https://www.dell.com/en-in/shop/wyse-endpoints-and-software/wyse-3040-thin-client/spd/wyse-3040-thin-client) (`WYSE-P`) | Debian Minimal | Atom x5-Z8350, 2 GB DDR3L, 8 GB eMMC | TL-ES208 (Port 5, Port 4 via UE300C) | UPS power strip | Reverse proxy, Pi-hole 1, Cloudflared |
+| [Dell Wyse 3040](https://www.dell.com/en-in/shop/wyse-endpoints-and-software/wyse-3040-thin-client/spd/wyse-3040-thin-client) (`WYSE-S`) | Debian Minimal | Atom x5-Z8350, 2 GB DDR3L, 8 GB eMMC | TL-SG105E (Port 1) | Regular strip (no backup) | Pi-hole 2, Cloudflared |
+| **Cloud (Oracle Free Tier)** | | | | | |
+| [Oracle Cloud](https://www.oracle.com/in/cloud/free/) (`CLOUD-NANO`) | Ubuntu 24.04 | 1/8 OCPU (EPYC 7551), 1 GB RAM, 50 GB | 50 Mbps | Cloud | Glance, Arcane, Pi-hole 3 |
+| [Oracle Cloud](https://www.oracle.com/in/cloud/free/) (`oci-amd-1`) | Ubuntu 24.04 | 1/8 OCPU (EPYC 7551), 1 GB RAM, 100 GB | 50 Mbps | Cloud | WireGuard (`wg-easy`) for media stack |
+| [Oracle Cloud](https://www.oracle.com/in/cloud/free/) (`oci-amd-2`) | Ubuntu 24.04 | 1/8 OCPU (EPYC 7551), 1 GB RAM, 100 GB | 50 Mbps | Cloud | Cron jobs & temp backups |
+| **Networking** | | | | | |
+| ISP Router | Fiber Router | — | TL-WR1502X (WAN) | Router UPS | Internet connection |
+| TP-Link TL-WR1502X | Travel Router | AX1500 Wi-Fi 6 (1201 + 300 Mbps), 2x 1GbE, USB-C | ISP Router → TL-ES208 (Port 1) | UPS power strip | Main router |
+| [TP-Link ES208G](https://amzn.in/d/0aRFohPV) (`TL-ES208`) | Managed Switch | 8x Gigabit ports, fanless metal, Omada | TL-WR1502X (Port 1) → TL-SG105E | UPS power strip | Main switch |
+| [TP-Link TL-SG105E](https://amzn.in/d/0dxaZiNP) | Smart Switch | 5x Gigabit ports, VLAN, QoS, IGMP | TL-ES208 (Port 8 → Port 5) | APC UPS | Extra ports for secondary gear |
+| [TP-Link Archer C6](https://amzn.in/d/03ZuGXe5) | Wi-Fi AP | AC1200 (867 + 400 Mbps), 5x Gigabit ports | TL-ES208 (Port 2) | UPS power strip | Home Wi-Fi |
+| **Power & Peripherals** | | | | | |
+| [APC Back-UPS BX600C-IN](https://amzn.in/d/0hx4ceLl) | UPS | 600VA / 360W, 3 outlets | — | Regular strip (no backup) | Backup for PVE & TL-SG105E |
+| Router UPS *(x2)* | Mini UPS | Battery backup | — | Regular strip (no backup) | Keeps ISP Router online |
+| [Tapo P110](https://amzn.in/d/0hs3AECn) | Smart Plug | 16A, energy monitoring | Wi-Fi | Wall outlet | Power tracking & control |
+| [Acer EK240Y P6](https://amzn.in/d/0iCqTYeg) | Monitor | 23.8" 1080p IPS, 100Hz, HDMI/VGA | HDMI Switch | Regular strip (no backup) | Display for local access |
+| [HP KM 180](https://amzn.in/d/0gqhDY6f) | Keyboard & Mouse | Wired USB, 1200 DPI | USB | Connected PC | Input for local access |
+| [TP-Link Tapo C200](https://www.tp-link.com/in/home-networking/cloud-camera/tapo-c200/) *(x2)* | Wi-Fi Camera | 1080p, pan/tilt, IR, RTSP/ONVIF | Wi-Fi | UPS power strip | Home cameras |
 
-## Networking, Power & Gadgets
-
-| Device | Type | Specs | Role |
-|---|---|---|---|
-| **Networking** | | | |
-| [TP-Link ES208G](https://amzn.in/d/0aRFohPV) | Managed Switch | 8x Gigabit ports, fanless metal, Omada cloud managed | Main switch |
-| [TP-Link TL-SG105E](https://amzn.in/d/0dxaZiNP) | Smart Switch | 5x Gigabit ports, VLAN, QoS, IGMP, link aggregation | Secondary switch for extra devices |
-| [TP-Link Archer C6 (AC1200)](https://amzn.in/d/03ZuGXe5) | Wi-Fi Router / AP | 867 Mbps (5 GHz) + 400 Mbps (2.4 GHz), 5x Gigabit ports | Main router & AP (WAN from ISP router) |
-| **Power** | | | |
-| [APC Back-UPS BX600C-IN](https://amzn.in/d/0hx4ceLl) | UPS | 600VA / 360W, 3 outlets | ~20 min backup for main switch, PVE & WYSE-P |
-| Router UPS *(model TBD)* (x2) | Mini UPS | Separate battery backups | Keeps ISP router & Archer C6 online |
-| [Tapo P110](https://amzn.in/d/0hs3AECn) | Wi-Fi Smart Plug | 16A, energy monitoring | Power monitoring & control |
-| **Monitor, Keyboard & Cameras** | | | |
-| [Acer EK240Y P6](https://amzn.in/d/0iCqTYeg) | Monitor | 23.8" 1080p IPS, 100Hz, HDMI + VGA | Display for local access |
-| [HP KM 180](https://amzn.in/d/0gqhDY6f) | Keyboard & Mouse | Wired USB, full-size, 1200 DPI | Input for local access |
-| [TP-Link Tapo C200](https://www.tp-link.com/in/home-networking/cloud-camera/tapo-c200/) (x2) | Wi-Fi Camera | 1080p, 360° pan / 114° tilt, IR night vision, RTSP/ONVIF | Home surveillance |
-
-The entire setup is connected to the home inverter. Even if the inverter goes down, the **APC Back-UPS** gives around 20 minutes of backup for the **main switch**, **PVE**, and **WYSE-P**, while the **ISP router** and **Archer C6** stay online on their own router UPS units.
+For power, critical gear stays on backup while non-essential stuff sits on a regular strip with no backup. The **APC UPS** keeps **PVE** and **TL-SG105E** running, the **Router UPS** keeps the **ISP Router** up, and the main router, **TL-ES208**, **Archer C6**, **WYSE-P**, **HP T530**, and cameras all plug into the UPS-backed strip. **WYSE-S**, the monitor, and the UPS units themselves plug into the unbacked strip.
 
 ---
 

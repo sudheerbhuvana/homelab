@@ -1,11 +1,13 @@
 # Secrets
 .env
-*.key
-*.pub
 
-# Local installers / configs in assets
-assets/*.exe
-assets/*.conf
+# Locally served icons
+assets/*
+!assets/.gitkeep
+
+# Node (config validator only)
+node_modules/
+package-lock.json
 
 # OS noise
 .DS_Store
